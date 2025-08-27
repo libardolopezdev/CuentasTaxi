@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxiApp - Registro Diario</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #45a049;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --warning-color: #FF9800;
+            --dark-color: #333;
+            --light-color: #f8f9fa;
+            --white-color: #fff;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: var(--white-color);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--white-color);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: var(--white-color);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .cloud-status {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: var(--white-color);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .cloud-status.connected {
+            background: rgba(76, 175, 80, 0.8);
+        }
+
+        .cloud-status.disconnected {
+            background: rgba(244, 67, 54, 0.8);
+        }
+
+        .date-display {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .meta-info {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        .historico-btn {
+    padding: 8px 12px;
+    background: #f0f0f0;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.historico-btn.active {
+    background: var(--primary-color);
+    color: var(--white-color);
+}
+
+.historico-item {
+    background: var(--white-color);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.historico-fecha {
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.historico-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    font-size: 12px;
+}
+
+        .jornada-control {
+            padding: 15px;
+            background: #e8f5e8;
+            border-bottom: 1px solid #c8e6c9;
+            text-align: center;
+        }
+
+        .jornada-btn {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: var(--white-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .jornada-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .jornada-btn.cierre {
+            background: var(--danger-color);
+        }
+
+        .jornada-btn.cierre:hover {
+            background: #d32f2f;
+        }
+
+        .jornada-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .app-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .consolidados {
+            padding: 15px;
+            background: var(--light-color);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .consolidados-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .consolidado-item {
+            background: var(--white-color);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .consolidado-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .consolidado-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .quick-add {
+            padding: 20px;
+            background: var(--light-color);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .amount-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+
+        .platform-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .platform-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .platform-btn.uber { background: #000; color: var(--white-color); }
+        .platform-btn.didi { background: #ff6b35; color: var(--white-color); }
+        .platform-btn.coop { background: var(--secondary-color); color: var(--white-color); }
+        .platform-btn.idriver { background: #00BF63; color: var(--white-color); }
+        .platform-btn.mano { background: #9C27B0; color: var(--white-color); }
+
+        .payment-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .payment-buttons.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .payment-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-btn.efectivo { background: var(--primary-color); color: var(--white-color); }
+        .payment-btn.tarjeta { background: var(--secondary-color); color: var(--white-color); }
+        .payment-btn.vale { background: var(--warning-color); color: var(--white-color); }
+        .payment-btn.transferencia { background: #9C27B0; color: var(--white-color); }
+
+        .peaje-section {
+            opacity: 0.5;
+            pointer-events: none;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .peaje-section.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .peaje-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .peaje-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .peaje-btn.si { background: #FF5722; color: var(--white-color); }
+        .peaje-btn.no { background: #607D8B; color: var(--white-color); }
+
+        .peaje-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .peaje-input.active {
+            display: block;
+        }
+
+        .platform-btn:hover, .payment-btn:hover, .peaje-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .platform-btn.selected, .payment-btn.selected, .peaje-btn.selected {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            border: 3px solid #FFD700;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--white-color);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.3);
+        }
+
+        .add-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            padding: 20px;
+            background: var(--white-color);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .carreras-count {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--light-color);
+            border-radius: 10px;
+        }
+
+        .summary-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #8BC34A);
+            transition: width 0.3s ease;
+        }
+
+        .plataformas-stats {
+            margin: 15px 0;
+        }
+
+        .plataforma-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background: var(--light-color);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .plataforma-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .plataforma-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--white-color);
+        }
+
+        .carreras-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .carrera-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .carrera-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .carrera-platform {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--white-color);
+        }
+
+        .carrera-payment {
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: bold;
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .carrera-peaje {
+            padding: 1px 4px;
+            border-radius: 6px;
+            font-size: 8px;
+            font-weight: bold;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .delete-btn {
+            background: var(--danger-color);
+            color: var(--white-color);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .final-controls {
+            padding: 20px;
+            background: #f0f0f0;
+            border-top: 1px solid #ddd;
+        }
+
+        .combustible-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .combustible-input label {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .combustible-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .final-summary {
+            background: var(--white-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .final-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .final-row.total {
+            font-weight: bold;
+            font-size: 18px;
+            border-top: 1px solid #ddd;
+            padding-top: 8px;
+        }
+
+        .export-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .export-btn, .clear-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .export-btn {
+            background: var(--secondary-color);
+            color: var(--white-color);
+        }
+
+        .clear-btn {
+            background: var(--danger-color);
+            color: var(--white-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--white-color);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-btn.cancel {
+            background: #ccc;
+            color: #666;
+        }
+
+        .modal-btn.save {
+            background: var(--primary-color);
+            color: var(--white-color);
+        }
+
+        .storage-options {
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--light-color);
+            border-radius: 8px;
+        }
+
+        .storage-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .storage-option input {
+            margin-right: 8px;
+        }
+
+        .firebase-config {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .firebase-config.active {
+            display: block;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark-color);
+            color: var(--white-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1001;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .toast.success {
+            background: var(--primary-color);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        .resumen-modal {
+            background: var(--white-color);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 450px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .resumen-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .resumen-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--light-color);
+            border-radius: 8px;
+        }
+
+        .resumen-section h4 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .resumen-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .resumen-detail.total {
+            font-weight: bold;
+            font-size: 16px;
+            border-top: 1px solid #ddd;
+            padding-top: 8px;
+            margin-top: 10px;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        legend {
+            padding: 0;
+        }
+
+        .visually-hidden {
+            position: absolute !important;
+            clip: rect(1px, 1px, 1px, 1px);
+            padding: 0 !important;
+            border: 0 !important;
+            height: 1px !important;
+            width: 1px !important;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button class="cloud-status disconnected" id="cloudStatus" title="Estado de sincronización" aria-label="Estado de sincronización">☁️</button>
+            <button class="settings-btn" id="settingsBtn" aria-label="Configuración">⚙️</button>
+            <div class="date-display" id="currentDate"></div>
+            <div class="meta-info">
+                Meta: <span id="metaDisplay">$270.000</span> | 
+                Ahorro hijo: <span id="ahorroDisplay">$20.000</span>
+            </div>
+        </header>
+
+        <!-- Sección de Histórico -->
+<section class="historico-section" style="display: none;" id="historicoSection">
+    <div style="padding: 15px; background: var(--light-color); border-bottom: 1px solid #e0e0e0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3>📊 Histórico</h3>
+            <button class="platform-btn" style="background: var(--danger-color); padding: 6px 12px; font-size: 12px;" onclick="closeHistorico()">✕</button>
+        </div>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+            <button class="historico-btn active" onclick="filterHistorico('dia')" data-filter="dia">Día</button>
+            <button class="historico-btn" onclick="filterHistorico('semana')" data-filter="semana">Semana</button>
+            <button class="historico-btn" onclick="filterHistorico('mes')" data-filter="mes">Mes</button>
+            <button class="historico-btn" onclick="filterHistorico('ano')" data-filter="ano">Año</button>
+        </div>
+        
+        <div id="historicoContent">
+            <!-- Contenido del histórico -->
+        </div>
+    </div>
+</section>
+
+        <!-- Control de Jornada -->
+        <section class="jornada-control">
+            <button class="jornada-btn" id="jornadaBtn">INICIAR JORNADA</button>
+            <div class="jornada-info" id="jornadaInfo">Presiona para comenzar tu día de trabajo</div>
+        </section>
+        
+        <div id="appContent" class="app-disabled">
+            <section class="consolidados" aria-labelledby="consolidados-title">
+                <h2 id="consolidados-title" class="visually-hidden">Consolidados</h2>
+                <div class="consolidados-grid" style="grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">
+                    <div class="consolidado-item" style="background: #e8f5e8;">
+                        <div class="consolidado-value" id="consolidadoNeto" style="color: #2e7d32; font-size: 24px;">$0</div>
+                        <div class="consolidado-label" style="color: #2e7d32; font-weight: bold;">TOTAL NETO</div>
+                    </div>
+                </div>
+                </div>
+                <div class="consolidados-grid" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="consolidado-item" style="background: #e8f5e8;">
+                        <div class="consolidado-value" id="gananciaEfectivo" style="color: #2e7d32;">$0</div>
+                        <div class="consolidado-label" style="color: #2e7d32;">GANANCIA EFECTIVO</div>
+                    </div>
+                    <div class="consolidado-item" style="background: #e3f2fd;">
+                        <div class="consolidado-value" id="gananciaDigital" style="color: #1565c0;">$0</div>
+                        <div class="consolidado-label" style="color: #1565c0;">GANANCIA DIGITAL</div>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <main class="quick-add">
+                <div class="input-group">
+                    <input type="number" class="amount-input" id="amountInput" placeholder="Valor carrera" min="0" aria-label="Valor de la carrera">
+                </div>
+                
+                <fieldset class="section">
+                    <legend class="section-title">1. Selecciona la plataforma:</legend>
+                    <div class="platform-buttons">
+                        <button class="platform-btn uber" data-platform="uber">UBER</button>
+                        <button class="platform-btn didi" data-platform="didi">DIDI</button>
+                        <button class="platform-btn coop" data-platform="coop">COOPEBOMBAS</button>
+                        <button class="platform-btn idriver" data-platform="idriver">IDRIVER</button>
+                        <button class="platform-btn mano" data-platform="mano">MANO</button>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="section">
+                    <legend class="section-title">2. Método de pago:</legend>
+                    <div class="payment-buttons" id="paymentButtons">
+                        <button class="payment-btn efectivo" data-payment="efectivo">EFECTIVO</button>
+                        <button class="payment-btn tarjeta" data-payment="tarjeta">TARJETA</button>
+                        <button class="payment-btn vale" data-payment="vale">VALE</button>
+                        <button class="payment-btn transferencia" data-payment="transferencia">TRANSFERENCIA</button>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="peaje-section section" id="peajeSection">
+                    <legend class="section-title">3. ¿Hubo peaje?</legend>
+                    <div class="peaje-toggle">
+                        <button class="peaje-btn si" data-peaje="si">SÍ</button>
+                        <button class="peaje-btn no" data-peaje="no">NO</button>
+                    </div>
+                    <input type="number" class="peaje-input" id="peajeInput" placeholder="Valor del peaje" min="0" aria-label="Valor del peaje">
+                </fieldset>
+                
+                <button class="add-btn" id="addCarrera" disabled>AGREGAR CARRERA</button>
+            </main>
+            
+            <section class="summary" aria-labelledby="summary-title">
+                <div class="summary-header">
+                    <h3 id="summary-title">Resumen del Día</h3>
+                    <div class="carreras-count" id="carrerasCount">0 carreras</div>
+                </div>
+                
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalBruto">$0</div>
+                        <div class="summary-label">Total Bruto</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="faltaMeta">$270.000</div>
+                        <div class="summary-label">Falta para Meta</div>
+                    </div>
+                </div>
+                
+                <div class="plataformas-stats" id="plataformasStats"></div>
+                
+                <div class="carreras-list" id="carrerasList"></div>
+            </section>
+            
+            <section class="final-controls" aria-labelledby="final-controls-title">
+                <h3 id="final-controls-title" class="visually-hidden">Controles Finales</h3>
+                <div class="combustible-input">
+                    <label for="combustibleInput">Combustible:</label>
+                    <input type="number" id="combustibleInput" placeholder="0" value="0">
+                </div>
+                
+                <div class="final-summary" id="finalSummary">
+                    <div class="final-row">
+                        <span>Total Bruto:</span>
+                        <span id="finalBruto">$0</span>
+                    </div>
+                    <div class="final-row">
+                        <span>Total Peajes:</span>
+                        <span id="finalPeaje">$0</span>
+                    </div>
+                    <div class="final-row">
+                        <span>Total Neto:</span>
+                        <span id="finalNeto">$0</span>
+                    </div>
+                    <div class="final-row">
+                        <span>Combustible:</span>
+                        <span id="finalCombustible">-$0</span>
+                    </div>
+                    <div class="final-row total">
+                        <span>Ganancia:</span>
+                        <span id="finalGanancia">$0</span>
+                    </div>
+                </div>
+                
+                <div class="export-controls">
+                    <button class="export-btn" id="exportBtn">EXPORTAR DÍA</button>
+                    <button class="clear-btn" id="clearBtn">LIMPIAR TODO</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración -->
+    <div class="modal" id="settingsModal" role="dialog" aria-labelledby="settings-modal-title" aria-modal="true">
+        <div class="modal-content">
+            <h3 id="settings-modal-title">⚙️ Configuración</h3>
+            <input type="number" class="modal-input" id="metaInput" placeholder="Meta diaria" min="0" aria-label="Meta diaria">
+            <input type="number" class="modal-input" id="ahorroInput" placeholder="Ahorro hijo" min="0" aria-label="Ahorro hijo">
+            
+            <fieldset class="storage-options">
+                <legend>Opciones de Almacenamiento:</legend>
+                <div class="storage-option">
+                    <input type="radio" id="localStorage" name="storage" value="local" checked>
+                    <label for="localStorage">Solo Local (dispositivo)</label>
+                </div>
+                <div class="storage-option">
+                    <input type="radio" id="firebaseStorage" name="storage" value="firebase">
+                    <label for="firebaseStorage">Firebase (nube)</label>
+                </div>
+                
+                <div class="firebase-config" id="firebaseConfig">
+                    <input type="text" class="modal-input" id="firebaseProject" placeholder="Project ID de Firebase" aria-label="Project ID de Firebase">
+                    <input type="text" class="modal-input" id="firebaseApiKey" placeholder="API Key" aria-label="API Key de Firebase">
+                    <button class="modal-btn save" id="testFirebase">Probar Conexión</button>
+                </div>
+            </fieldset>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="cancelSettings">Cancelar</button>
+                <button class="modal-btn save" id="saveSettings">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resumen Final -->
+    <!-- Dentro del modal de resumen, asegúrate de que estos IDs existan: -->
+<div class="modal" id="resumenModal" role="dialog" aria-labelledby="resumen-modal-title" aria-modal="true">
+    <div class="modal-content resumen-modal">
+        <div class="resumen-header">
+            <h3 id="resumen-modal-title">📊 Resumen Final de Jornada</h3>
+            <p id="resumenFecha"></p>
+        </div>
+        
+        <div class="resumen-section">
+            <h4>⏰ Tiempo de Trabajo</h4>
+            <div class="resumen-detail">
+                <span>Inicio:</span>
+                <span id="resumenInicio"></span>
+            </div>
+            <div class="resumen-detail">
+                <span>Cierre:</span>
+                <span id="resumenCierre"></span>
+            </div>
+            <div class="resumen-detail">
+                <span>Duración:</span>
+                <span id="resumenDuracion"></span>
+            </div>
+        </div>
+        
+        <div class="resumen-section">
+            <h4>🚗 Carreras Realizadas</h4>
+            <div class="resumen-detail">
+                <span>Total carreras:</span>
+                <span id="resumenCarreras"></span>
+            </div>
+            <div id="resumenPlataformas"></div>
+        </div>
+        
+        <div class="resumen-section">
+            <h4>💰 Resumen Financiero</h4>
+            <div class="resumen-detail">
+                <span>Total bruto:</span>
+                <span id="resumenTotalBruto"></span>
+            </div>
+            <div class="resumen-detail">
+                <span>Total peajes:</span>
+                <span id="resumenTotalPeajes"></span>
+            </div>
+            <div class="resumen-detail">
+                <span>Total neto:</span>
+                <span id="resumenTotalNeto"></span>
+            </div>
+            <div class="resumen-detail">
+                <span>Combustible:</span>
+                <span id="resumenCombustible"></span>
+            </div>
+            <div class="resumen-detail total">
+                <span>Ganancia final:</span>
+                <span id="resumenGananciaFinal"></span>
+            </div>
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="modal-btn save" id="compartirResumen">Compartir</button>
+            <button class="modal-btn cancel" id="cerrarResumen">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+    <!-- Toast para notificaciones -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Estado de la aplicación
+        let appState = {
+            jornadaIniciada: false,
+            jornadaInicio: null,
+            carreras: [],
+            selectedPlatform: null,
+            selectedPayment: null,
+            selectedPeaje: null,
+            settings: {
+                meta: 270000,
+                ahorro: 20000,
+                combustible: 0,
+                storageType: 'local'
+            }
+        };
+
+        // Elementos del DOM
+        const elements = {
+            currentDate: document.getElementById('currentDate'),
+            metaDisplay: document.getElementById('metaDisplay'),
+            gananciaEfectivo: document.getElementById('gananciaEfectivo'),
+gananciaDigital: document.getElementById('gananciaDigital'),
+            ahorroDisplay: document.getElementById('ahorroDisplay'),
+            jornadaBtn: document.getElementById('jornadaBtn'),
+            jornadaInfo: document.getElementById('jornadaInfo'),
+            appContent: document.getElementById('appContent'),
+            amountInput: document.getElementById('amountInput'),
+            platformButtons: document.querySelectorAll('.platform-btn'),
+            paymentButtons: document.getElementById('paymentButtons'),
+            peajeSection: document.getElementById('peajeSection'),
+            peajeInput: document.getElementById('peajeInput'),
+            addCarrera: document.getElementById('addCarrera'),
+            consolidadoNeto: document.getElementById('consolidadoNeto'),
+            carrerasCount: document.getElementById('carrerasCount'),
+            totalBruto: document.getElementById('totalBruto'),
+            faltaMeta: document.getElementById('faltaMeta'),
+            progressFill: document.getElementById('progressFill'),
+            plataformasStats: document.getElementById('plataformasStats'),
+            carrerasList: document.getElementById('carrerasList'),
+            combustibleInput: document.getElementById('combustibleInput'),
+            finalBruto: document.getElementById('finalBruto'),
+            finalPeaje: document.getElementById('finalPeaje'),
+            finalNeto: document.getElementById('finalNeto'),
+            finalCombustible: document.getElementById('finalCombustible'),
+            finalGanancia: document.getElementById('finalGanancia'),
+            exportBtn: document.getElementById('exportBtn'),
+            clearBtn: document.getElementById('clearBtn'),
+            settingsModal: document.getElementById('settingsModal'),
+            resumenModal: document.getElementById('resumenModal'),
+            toast: document.getElementById('toast')
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            updateDate();
+            updateUI();
+            setupEventListeners();
+        });
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Jornada
+            elements.jornadaBtn.addEventListener('click', toggleJornada);
+            
+            // Plataformas
+            elements.platformButtons.forEach(btn => {
+                btn.addEventListener('click', () => selectPlatform(btn.dataset.platform));
+            });
+            
+            // Pagos
+            document.querySelectorAll('.payment-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectPayment(btn.dataset.payment));
+            });
+            
+            // Peajes
+            document.querySelectorAll('.peaje-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectPeaje(btn.dataset.peaje));
+            });
+            
+            // Agregar carrera
+            elements.addCarrera.addEventListener('click', addCarrera);
+            
+            // Input de monto
+            elements.amountInput.addEventListener('input', validateForm);
+
+            // Input de peaje
+            elements.peajeInput.addEventListener('input', validateForm);
+            
+            // Combustible
+            elements.combustibleInput.addEventListener('input', function() {
+    updateFinalSummary();
+    updateGananciasEfectivoDigital();
+});
+            
+            // Botones principales
+            elements.exportBtn.addEventListener('click', exportDay);
+            elements.clearBtn.addEventListener('click', clearAll);
+            
+            // Configuración
+            document.getElementById('settingsBtn').addEventListener('click', toggleSettingsMenu);
+            document.getElementById('saveSettings').addEventListener('click', saveSettings);
+            document.getElementById('cancelSettings').addEventListener('click', closeSettings);
+            
+            // Cerrar modales al hacer clic fuera
+            elements.settingsModal.addEventListener('click', (e) => {
+                if (e.target === elements.settingsModal) closeSettings();
+            });
+            
+            elements.resumenModal.addEventListener('click', (e) => {
+                if (e.target === elements.resumenModal) closeResumen();
+            });
+            
+            document.getElementById('cerrarResumen').addEventListener('click', closeResumen);
+            document.getElementById('compartirResumen').addEventListener('click', compartirResumen);
+        }
+
+        // Funciones principales
+        function updateDate() {
+            const now = new Date();
+            elements.currentDate.textContent = now.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function toggleJornada() {
+            if (!appState.jornadaIniciada) {
+                appState.jornadaIniciada = true;
+                appState.jornadaInicio = new Date();
+                elements.jornadaBtn.textContent = 'CERRAR JORNADA';
+                elements.jornadaBtn.classList.add('cierre');
+                elements.jornadaInfo.textContent = `Iniciado a las ${appState.jornadaInicio.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}`;
+                elements.appContent.classList.remove('app-disabled');
+                showToast('Jornada iniciada correctamente', 'success');
+            } else {
+                showResumenFinal();
+            }
+            saveState();
+        }
+
+        function selectPlatform(platform) {
+            appState.selectedPlatform = platform;
+            
+            // Actualizar UI
+            elements.platformButtons.forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`[data-platform="${platform}"]`).classList.add('selected');
+            
+            // Activar método de pago
+            elements.paymentButtons.classList.add('active');
+            
+            validateForm();
+        }
+
+        function selectPayment(payment) {
+            appState.selectedPayment = payment;
+            
+            // Actualizar UI
+            document.querySelectorAll('.payment-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`[data-payment="${payment}"]`).classList.add('selected');
+            
+            // Activar peaje
+            elements.peajeSection.classList.add('active');
+            
+            validateForm();
+        }
+
+        function selectPeaje(peaje) {
+            appState.selectedPeaje = peaje;
+            
+            // Actualizar UI
+            document.querySelectorAll('.peaje-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`[data-peaje="${peaje}"]`).classList.add('selected');
+            
+            // Mostrar/ocultar input de peaje
+            if (peaje === 'si') {
+                elements.peajeInput.classList.add('active');
+                elements.peajeInput.focus();
+            } else {
+                elements.peajeInput.classList.remove('active');
+                elements.peajeInput.value = '';
+            }
+            
+            validateForm();
+        }
+
+        function validateForm() {
+    const amount = parseFloat(elements.amountInput.value);
+    let isValid = amount > 0 && 
+                  appState.selectedPlatform && 
+                  appState.selectedPayment && 
+                  appState.selectedPeaje;
+    
+    // Si seleccionó "sí" en peaje, verificar que haya ingresado el valor
+    if (appState.selectedPeaje === 'si') {
+        const peajeValue = parseFloat(elements.peajeInput.value);
+        isValid = isValid && peajeValue >= 0; // Permitir 0 como valor válido
+    }
+    
+    elements.addCarrera.disabled = !isValid;
+}
+
+        function addCarrera() {
+            const amount = parseFloat(elements.amountInput.value);
+            const peajeAmount = appState.selectedPeaje === 'si' ? parseFloat(elements.peajeInput.value) || 0 : 0;
+            
+            const carrera = {
+                id: Date.now(),
+                timestamp: new Date(),
+                platform: appState.selectedPlatform,
+                payment: appState.selectedPayment,
+                amount: amount,
+                peaje: peajeAmount,
+                neto: amount - peajeAmount
+            };
+            
+            appState.carreras.push(carrera);
+            
+            // Limpiar formulario
+            resetForm();
+            
+            // Actualizar UI
+            updateUI();
+            
+            showToast('Carrera agregada correctamente', 'success');
+            saveState();
+        }
+
+        function resetForm() {
+            elements.amountInput.value = '';
+            appState.selectedPlatform = null;
+            appState.selectedPayment = null;
+            appState.selectedPeaje = null;
+            
+            // Limpiar selecciones
+            document.querySelectorAll('.platform-btn, .payment-btn, .peaje-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Desactivar secciones
+            elements.paymentButtons.classList.remove('active');
+            elements.peajeSection.classList.remove('active');
+            elements.peajeInput.classList.remove('active');
+            elements.peajeInput.value = '';
+            
+            elements.addCarrera.disabled = true;
+        }
+
+        function updateUI() {
+            updateConsolidados();
+            updateGananciasEfectivoDigital();
+            updateSummary();
+            updateCarrerasList();
+            updateFinalSummary();
+        }
+
+        function updateConsolidados() {
+    const totalNeto = appState.carreras.reduce((sum, c) => sum + c.neto, 0);
+    document.getElementById('consolidadoNeto').textContent = formatCurrency(totalNeto);
+}
+function updateGananciasEfectivoDigital() {
+    let efectivoNeto = 0;
+    let digitalNeto = 0;
+    
+    // Calcular totales netos por método de pago
+    appState.carreras.forEach(carrera => {
+        if (carrera.payment === 'efectivo') {
+            efectivoNeto += carrera.neto;
+        } else {
+            digitalNeto += carrera.neto;
+        }
+    });
+    
+    // Obtener combustible total
+    const combustible = parseFloat(elements.combustibleInput.value) || 0;
+    const totalNeto = efectivoNeto + digitalNeto;
+    
+    // Distribuir combustible proporcionalmente
+    let combustibleEfectivo = 0;
+    let combustibleDigital = 0;
+    
+    if (totalNeto > 0) {
+        combustibleEfectivo = (efectivoNeto / totalNeto) * combustible;
+        combustibleDigital = (digitalNeto / totalNeto) * combustible;
+    }
+    
+    // Calcular ganancias finales
+    const gananciaEfectivo = efectivoNeto - combustibleEfectivo;
+    const gananciaDigital = digitalNeto - combustibleDigital;
+    
+    // Verificación: gananciaEfectivo + gananciaDigital debe igual totalNeto - combustible
+    console.log('Debug:', {
+        efectivoNeto,
+        digitalNeto,
+        totalNeto,
+        combustible,
+        gananciaEfectivo,
+        gananciaDigital,
+        sumaGanancias: gananciaEfectivo + gananciaDigital,
+        gananciaTotalEsperada: totalNeto - combustible
+    });
+    
+    elements.gananciaEfectivo.textContent = formatCurrency(gananciaEfectivo);
+    elements.gananciaDigital.textContent = formatCurrency(gananciaDigital);
+}
+
+        function updateSummary() {
+            const totalBruto = appState.carreras.reduce((sum, c) => sum + c.amount, 0);
+    const totalNeto = appState.carreras.reduce((sum, c) => sum + c.neto, 0);
+            const totalCarreras = appState.carreras.length;
+            const faltaMeta = Math.max(0, appState.settings.meta - totalNeto); // Cambiar totalBruto por totalNeto
+    const progressPercent = Math.min(100, (totalNeto / appState.settings.meta) * 100);
+            
+            elements.carrerasCount.textContent = `${totalCarreras} carrera${totalCarreras !== 1 ? 's' : ''}`;
+            elements.totalBruto.textContent = formatCurrency(totalBruto);
+            elements.faltaMeta.textContent = formatCurrency(faltaMeta);
+            elements.progressFill.style.width = `${progressPercent}%`;
+            
+            // Stats por plataforma
+            updatePlataformasStats();
+        }
+
+        function updatePlataformasStats() {
+            const stats = {};
+            
+            appState.carreras.forEach(carrera => {
+    if (!stats[carrera.platform]) {
+        stats[carrera.platform] = { count: 0, total: 0 };
+    }
+    stats[carrera.platform].count++;
+    stats[carrera.platform].total += carrera.neto; // Usar neto
+});
+            
+            let html = '';
+            Object.entries(stats).forEach(([platform, data]) => {
+                const platformName = platform.toUpperCase();
+                const color = getPlatformColor(platform);
+                
+                html += `
+                    <div class="plataforma-stat">
+                        <div class="plataforma-info">
+                            <span class="plataforma-badge" style="background: ${color}">${platformName}</span>
+                            <span>${data.count} carreras</span>
+                        </div>
+                        <span>${formatCurrency(data.total)}</span>
+                    </div>
+                `;
+            });
+            
+            elements.plataformasStats.innerHTML = html;
+        }
+
+        function updateCarrerasList() {
+    let html = '';
+    
+    appState.carreras.slice().reverse().forEach(carrera => {
+        const platformColor = getPlatformColor(carrera.platform);
+        
+        // Convertir timestamp a Date si es necesario
+        let timestamp = carrera.timestamp;
+        if (typeof timestamp === 'string') {
+            timestamp = new Date(timestamp);
+        }
+        
+        // Verificar que timestamp es válido
+        const timeString = timestamp instanceof Date && !isNaN(timestamp) ? 
+            timestamp.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : 
+            'N/A';
+        
+        html += `
+            <div class="carrera-item">
+                <div class="carrera-info">
+                    <span class="carrera-platform" style="background: ${platformColor}">${carrera.platform.toUpperCase()}</span>
+                    <span class="carrera-payment">${carrera.payment.toUpperCase()}</span>
+                    ${carrera.peaje > 0 ? `<span class="carrera-peaje">PEAJE ${formatCurrency(carrera.peaje)}</span>` : ''}
+                    <span>${timeString}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-weight: bold;">${formatCurrency(carrera.amount)}</span>
+                    <button class="delete-btn" onclick="deleteCarrera(${carrera.id})">×</button>
+                </div>
+            </div>
+        `;
+    });
+    
+    elements.carrerasList.innerHTML = html;
+}
+
+        function updateFinalSummary() {
+            const totalBruto = appState.carreras.reduce((sum, c) => sum + c.amount, 0);
+            const totalPeaje = appState.carreras.reduce((sum, c) => sum + c.peaje, 0);
+            const totalNeto = totalBruto - totalPeaje;
+            const combustible = parseFloat(elements.combustibleInput.value) || 0;
+            const ganancia = totalNeto - combustible;
+            
+            elements.finalBruto.textContent = formatCurrency(totalBruto);
+            elements.finalPeaje.textContent = formatCurrency(totalPeaje);
+            elements.finalNeto.textContent = formatCurrency(totalNeto);
+            elements.finalCombustible.textContent = `-${formatCurrency(combustible)}`;
+            elements.finalGanancia.textContent = formatCurrency(ganancia);
+            elements.finalGanancia.style.color = ganancia >= 0 ? '#4CAF50' : '#f44336';
+        }
+
+        function deleteCarrera(id) {
+            if (confirm('¿Estás seguro de eliminar esta carrera?')) {
+                appState.carreras = appState.carreras.filter(c => c.id !== id);
+                updateUI();
+                saveState();
+                showToast('Carrera eliminada', 'success');
+            }
+        }
+
+        function exportDay() {
+            showResumenFinal();
+        }
+
+        function clearAll() {
+            if (confirm('¿Estás seguro de limpiar todos los datos del día?')) {
+                appState.carreras = [];
+                appState.jornadaIniciada = false;
+                appState.jornadaInicio = null;
+                
+                elements.jornadaBtn.textContent = 'INICIAR JORNADA';
+                elements.jornadaBtn.classList.remove('cierre');
+                elements.jornadaInfo.textContent = 'Presiona para comenzar tu día de trabajo';
+                elements.appContent.classList.add('app-disabled');
+                
+                resetForm();
+                updateUI();
+                saveState();
+                
+                showToast('Todos los datos han sido eliminados', 'success');
+            }
+        }
+
+        // Configuración
+        function toggleSettingsMenu() {
+    // Crear menú desplegable
+    const existingMenu = document.getElementById('settingsMenu');
+    if (existingMenu) {
+        existingMenu.remove();
+        return;
+    }
+    
+    const menu = document.createElement('div');
+    menu.id = 'settingsMenu';
+    menu.style.cssText = `
+        position: absolute;
+        top: 50px;
+        right: 15px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 100;
+        min-width: 150px;
+    `;
+    
+    menu.innerHTML = `
+        <div style="padding: 8px 0;">
+            <button onclick="openSettings(); closeSettingsMenu();" style="width: 100%; padding: 12px; border: none; background: none; text-align: left; cursor: pointer;">⚙️ Configuración</button>
+            <button onclick="openHistorico(); closeSettingsMenu();" style="width: 100%; padding: 12px; border: none; background: none; text-align: left; cursor: pointer;">📊 Histórico</button>
+        </div>
+    `;
+    
+    document.querySelector('.header').appendChild(menu);
+}
+
+function closeSettingsMenu() {
+    const menu = document.getElementById('settingsMenu');
+    if (menu) menu.remove();
+}
+
+        function openSettings() {
+            document.getElementById('metaInput').value = appState.settings.meta;
+            document.getElementById('ahorroInput').value = appState.settings.ahorro;
+            elements.settingsModal.style.display = 'block';
+        }
+
+        function saveSettings() {
+            const meta = parseFloat(document.getElementById('metaInput').value) || 270000;
+            const ahorro = parseFloat(document.getElementById('ahorroInput').value) || 20000;
+            
+            appState.settings.meta = meta;
+            appState.settings.ahorro = ahorro;
+            
+            elements.metaDisplay.textContent = formatCurrency(meta);
+            elements.ahorroDisplay.textContent = formatCurrency(ahorro);
+            
+            updateUI();
+            closeSettings();
+            saveState();
+            
+            showToast('Configuración guardada', 'success');
+        }
+
+        function closeSettings() {
+            elements.settingsModal.style.display = 'none';
+        }
+
+        // Resumen final
+        function showResumenFinal() {
+    if (appState.carreras.length === 0) {
+        showToast('No hay carreras registradas', 'error');
+        return;
+    }
+    
+    const totalBruto = appState.carreras.reduce((sum, c) => sum + c.amount, 0);
+    const totalPeajes = appState.carreras.reduce((sum, c) => sum + c.peaje, 0);
+    const totalNeto = totalBruto - totalPeajes;
+    const combustible = parseFloat(elements.combustibleInput.value) || 0;
+    const gananciaFinal = totalNeto - combustible;
+    
+    const ahora = new Date();
+    const duracion = appState.jornadaInicio ? 
+        Math.round((ahora - appState.jornadaInicio) / (1000 * 60 * 60 * 100)) / 100 : 0;
+    
+    // Stats por plataforma con desglose de pagos
+    const stats = {};
+    appState.carreras.forEach(carrera => {
+        if (!stats[carrera.platform]) {
+            stats[carrera.platform] = { 
+                count: 0, 
+                total: 0, 
+                efectivo: 0, 
+                tarjeta: 0, 
+                vale: 0, 
+                transferencia: 0 
+            };
+        }
+        stats[carrera.platform].count++;
+        stats[carrera.platform].total += carrera.amount;
+        stats[carrera.platform][carrera.payment] += carrera.amount;
+    });
+    
+    // Llenar el modal con verificación de elementos
+    const setElementText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+        else console.warn(`Elemento no encontrado: ${id}`);
+    };
+    
+    setElementText('resumenFecha', ahora.toLocaleDateString('es-ES'));
+    setElementText('resumenInicio', appState.jornadaInicio ? 
+        appState.jornadaInicio.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) : 'N/A');
+    setElementText('resumenCierre', ahora.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}));
+    setElementText('resumenDuracion', `${duracion} horas`);
+    setElementText('resumenCarreras', appState.carreras.length);
+    setElementText('resumenTotalBruto', formatCurrency(totalBruto));
+    setElementText('resumenTotalPeajes', formatCurrency(totalPeajes));
+    setElementText('resumenTotalNeto', formatCurrency(totalNeto));
+    setElementText('resumenCombustible', formatCurrency(combustible));
+    setElementText('resumenGananciaFinal', formatCurrency(gananciaFinal));
+    
+    // Stats detalladas por plataforma
+    let plataformasHtml = '';
+    Object.entries(stats).forEach(([platform, data]) => {
+        plataformasHtml += `
+            <div style="background: var(--light-color); padding: 10px; border-radius: 6px; margin-bottom: 8px;">
+                <div class="resumen-detail" style="font-weight: bold; color: ${getPlatformColor(platform)};">
+                    <span>${platform.toUpperCase()}:</span>
+                    <span>${data.count} carreras - ${formatCurrency(data.total)}</span>
+                </div>
+                <div style="font-size: 12px; margin-top: 5px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;">
+                    ${data.efectivo > 0 ? `<div>Efectivo: ${formatCurrency(data.efectivo)}</div>` : ''}
+                    ${data.tarjeta > 0 ? `<div>Tarjeta: ${formatCurrency(data.tarjeta)}</div>` : ''}
+                    ${data.vale > 0 ? `<div>Vale: ${formatCurrency(data.vale)}</div>` : ''}
+                    ${data.transferencia > 0 ? `<div>Transfer: ${formatCurrency(data.transferencia)}</div>` : ''}
+                </div>
+            </div>
+        `;
+    });
+    
+    const plataformasElement = document.getElementById('resumenPlataformas');
+    if (plataformasElement) {
+        plataformasElement.innerHTML = plataformasHtml;
+    }
+    
+    // Guardar en histórico
+    const historicoItem = {
+        fecha: ahora.toISOString(),
+        totalCarreras: appState.carreras.length,
+        totalBruto: totalBruto,
+        totalPeajes: totalPeajes,
+        totalNeto: totalNeto,
+        combustible: combustible,
+        ganancia: gananciaFinal,
+        duracion: duracion,
+        plataformas: stats,
+        carreras: appState.carreras
+    };
+    
+    historicoData.push(historicoItem);
+    localStorage.setItem('taxiapp-historico', JSON.stringify(historicoData));
+    
+    elements.resumenModal.style.display = 'block';
+}
+
+function closeResumen() {
+    elements.resumenModal.style.display = 'none';
+    
+    // Limpiar todo para nueva jornada
+    appState.carreras = [];
+    appState.jornadaIniciada = false;
+    appState.jornadaInicio = null;
+    appState.selectedPlatform = null;
+    appState.selectedPayment = null;
+    appState.selectedPeaje = null;
+    
+    // Resetear UI
+    elements.jornadaBtn.textContent = 'INICIAR JORNADA';
+    elements.jornadaBtn.classList.remove('cierre');
+    elements.jornadaInfo.textContent = 'Presiona para comenzar tu día de trabajo';
+    elements.appContent.classList.add('app-disabled');
+    
+    resetForm();
+    updateUI();
+    saveState();
+    
+    showToast('Jornada finalizada. Lista para comenzar nueva jornada', 'success');
+}
+
+function generateResumenText() {
+    const fecha = new Date().toLocaleDateString('es-ES');
+    const totalCarreras = appState.carreras.length;
+    
+    // Calcular totales por método de pago
+    let totalEfectivo = 0;
+    let totalDigital = 0;
+    
+    appState.carreras.forEach(carrera => {
+        if (carrera.payment === 'efectivo') {
+            totalEfectivo += carrera.amount;
+        } else {
+            totalDigital += carrera.amount;
+        }
+    });
+    
+    const totalNeto = appState.carreras.reduce((sum, c) => sum + c.neto, 0);
+    const combustible = parseFloat(elements.combustibleInput.value) || 0;
+    const ganancia = totalNeto - combustible;
+    
+    return `🚖 RESUMEN DE JORNADA - ${fecha}
+            
+📊 CARRERAS: ${totalCarreras}
+💵 EFECTIVO: ${formatCurrency(totalEfectivo)}
+💳 DIGITAL: ${formatCurrency(totalDigital)}
+💰 TOTAL NETO: ${formatCurrency(totalNeto)}
+⛽ COMBUSTIBLE: ${formatCurrency(combustible)}
+💵 GANANCIA: ${formatCurrency(ganancia)}
+
+#TaxiApp #Trabajo`;
+}
+
+        function compartirResumen() {
+    const texto = generateResumenText();
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Resumen de Jornada - TaxiApp',
+            text: texto
+        }).catch(err => {
+            console.log('Error al compartir:', err);
+            // Fallback si falla el share nativo
+            fallbackShare(texto);
+        });
+    } else {
+        // Fallback para navegadores que no soportan Web Share API
+        fallbackShare(texto);
+    }
+}
+
+function fallbackShare(texto) {
+    // Intentar copiar al portapapeles
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto).then(() => {
+            showToast('Resumen copiado al portapapeles', 'success');
+        }).catch(err => {
+            console.log('Error al copiar:', err);
+            // Último recurso: mostrar el texto en un alert
+            alert('Copia este resumen:\n\n' + texto);
+        });
+    } else {
+        // Último recurso para navegadores muy antiguos
+        alert('Copia este resumen:\n\n' + texto);
+    }
+}
+        // Utilidades
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function getPlatformColor(platform) {
+            const colors = {
+                uber: '#000',
+                didi: '#ff6b35',
+                coop: '#2196F3',
+                idriver: '#00BF63',
+                mano: '#9C27B0'
+            };
+            return colors[platform] || '#666';
+        }
+
+        function showToast(message, type = 'success') {
+            elements.toast.textContent = message;
+            elements.toast.className = `toast ${type}`;
+            elements.toast.style.display = 'block';
+            elements.toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                elements.toast.style.opacity = '0';
+                setTimeout(() => {
+                    elements.toast.style.display = 'none';
+                }, 500);
+            }, 3000);
+        }
+
+        // Persistencia
+        function saveState() {
+            const data = {
+                ...appState,
+                jornadaInicio: appState.jornadaInicio ? appState.jornadaInicio.toISOString() : null
+            };
+            localStorage.setItem('taxiapp-state', JSON.stringify(data));
+        }
+
+        function loadSettings() {
+    const saved = localStorage.getItem('taxiapp-state');
+    if (saved) {
+        const data = JSON.parse(saved);
+        
+        // Convertir timestamps de carreras a Date objects
+        if (data.carreras && Array.isArray(data.carreras)) {
+            data.carreras = data.carreras.map(carrera => ({
+                ...carrera,
+                timestamp: carrera.timestamp ? new Date(carrera.timestamp) : new Date()
+            }));
+        }
+        
+        appState = {
+            ...appState,
+            ...data,
+            jornadaInicio: data.jornadaInicio ? new Date(data.jornadaInicio) : null
+        };
+        
+        elements.metaDisplay.textContent = formatCurrency(appState.settings.meta);
+        elements.ahorroDisplay.textContent = formatCurrency(appState.settings.ahorro);
+        elements.combustibleInput.value = 0;
+        
+        if (appState.jornadaIniciada) {
+            elements.jornadaBtn.textContent = 'CERRAR JORNADA';
+            elements.jornadaBtn.classList.add('cierre');
+            elements.jornadaInfo.textContent = `Iniciado a las ${appState.jornadaInicio.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}`;
+            elements.appContent.classList.remove('app-disabled');
+        }
+    }
+}
+        // Hacer función global para eliminar carreras
+        window.deleteCarrera = deleteCarrera;
+window.closeSettingsMenu = closeSettingsMenu;
+window.openHistorico = openHistorico;
+window.closeHistorico = closeHistorico;
+window.filterHistorico = filterHistorico;
+window.compartirResumen = compartirResumen;
+        let historicoData = JSON.parse(localStorage.getItem('taxiapp-historico') || '[]');
+let historicoFilter = 'dia';
+
+function openHistorico() {
+    elements.appContent.style.display = 'none';
+    document.getElementById('historicoSection').style.display = 'block';
+    loadHistorico();
+}
+
+function closeHistorico() {
+    elements.appContent.style.display = 'block';
+    document.getElementById('historicoSection').style.display = 'none';
+}
+
+function filterHistorico(filter) {
+    historicoFilter = filter;
+    
+    // Actualizar botones
+    document.querySelectorAll('.historico-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+    
+    loadHistorico();
+}
+
+function loadHistorico() {
+    const content = document.getElementById('historicoContent');
+    let filteredData = [];
+    const now = new Date();
+    
+    switch(historicoFilter) {
+        case 'dia':
+            filteredData = historicoData.filter(item => {
+                const itemDate = new Date(item.fecha);
+                return itemDate.toDateString() === now.toDateString();
+            });
+            break;
+        case 'semana':
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            filteredData = historicoData.filter(item => {
+                const itemDate = new Date(item.fecha);
+                return itemDate >= weekStart && itemDate <= now;
+            });
+            break;
+        case 'mes':
+            filteredData = historicoData.filter(item => {
+                const itemDate = new Date(item.fecha);
+                return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
+            });
+            break;
+        case 'ano':
+            filteredData = historicoData.filter(item => {
+                const itemDate = new Date(item.fecha);
+                return itemDate.getFullYear() === now.getFullYear();
+            });
+            break;
+    }
+    
+    if (filteredData.length === 0) {
+        content.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">No hay datos para mostrar</div>';
+        return;
+    }
+    
+    let html = '';
+    filteredData.reverse().forEach(item => {
+        html += `
+            <div class="historico-item">
+                <div class="historico-fecha">${new Date(item.fecha).toLocaleDateString('es-ES')}</div>
+                <div class="historico-stats">
+                    <div><strong>${item.totalCarreras}</strong><br>Carreras</div>
+                    <div><strong>${formatCurrency(item.totalBruto)}</strong><br>Bruto</div>
+                    <div><strong>${formatCurrency(item.ganancia)}</strong><br>Ganancia</div>
+                </div>
+                <div style="margin-top: 8px; font-size: 11px;">
+                    ${Object.entries(item.plataformas).map(([plat, data]) => 
+                        `<span style="background: ${getPlatformColor(plat)}; color: white; padding: 2px 6px; border-radius: 10px; margin-right: 4px;">${plat.toUpperCase()}: ${data.count}</span>`
+                    ).join('')}
+                </div>
+            </div>
+        `;
+    });
+    
+    content.innerHTML = html;
+}
+// Forzar reset del combustible al cargar
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('combustibleInput').value = 0;
+    updateFinalSummary();
+    updateGananciasEfectivoDigital();
+});
+
+    </script>
+</body>
+</html>
